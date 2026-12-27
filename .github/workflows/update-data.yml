@@ -2,7 +2,7 @@ name: Update dashboard data
 
 on:
   schedule:
-    - cron: "30 */2 * * *"
+    - cron: "15 * * * *"
   workflow_dispatch:
     inputs:
       backfill:
