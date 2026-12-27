@@ -1,0 +1,12 @@
+{
+  "name": "brand-dashboard",
+  "private": true,
+  "type": "module",
+  "description": "Daily leads, fresh/repeat disbursal and collection for every brand, from Metabase, on GitHub Pages",
+  "scripts": {
+    "update": "node scripts/fetch_data.mjs",
+    "backfill": "node scripts/fetch_data.mjs --backfill",
+    "serve": "npx --yes serve docs"
+  },
+  "engines": { "node": ">=18" }
+}

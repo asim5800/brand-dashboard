@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Brand Performance · SBU Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2314213D%22/%3E%3Crect x=%227%22 y=%2216%22 width=%224%22 height=%229%22 fill=%22%235AA9E6%22/%3E%3Crect x=%2214%22 y=%2210%22 width=%224%22 height=%2215%22 fill=%22%235AA9E6%22/%3E%3Crect x=%2221%22 y=%226%22 width=%224%22 height=%2219%22 fill=%22%23F0A54A%22/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="gate" class="gate" hidden>
+  <form id="gateForm" class="gate-card">
+    <h1>SBU Dashboard</h1>
+    <p>This data is encrypted. Enter the dashboard password.</p>
+    <input id="gatePw" type="password" autocomplete="current-password" placeholder="Password" required>
+    <label class="remember"><input type="checkbox" id="gateRemember"> Remember on this device</label>
+    <button type="submit">Unlock</button>
+    <p id="gateErr" class="err" hidden>Wrong password, or the data file is damaged.</p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brandmark">
+      <h1>Brand performance</h1>
+      <p id="updated" class="muted"></p>
+    </div>
+    <div class="controls">
+      <div class="presets" role="group" aria-label="Date range">
+        <button data-preset="today">Today</button>
+        <button data-preset="yesterday">Yesterday</button>
+        <button data-preset="7d">Last 7 days</button>
+        <button data-preset="mtd" class="on">This month</button>
+        <button data-preset="lm">Last month</button>
+      </div>
+      <label class="date">From <input type="date" id="from"></label>
+      <label class="date">To <input type="date" id="to"></label>
+      <button id="themeBtn" title="Switch light / dark">Dark mode</button>
+    </div>
+  </header>
+
+  <section class="chips" id="brandChips" aria-label="Brands"></section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section id="alerts" class="alerts"></section>
+
+  <section class="grid2">
+    <div class="panel">
+      <div class="panel-h"><h2>Leads and lead → loan</h2><span class="muted">fresh leads by created date</span></div>
+      <div class="chart" id="chLeads"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Disbursal: fresh vs repeat</h2><span class="muted">₹ lakh by disbursal date</span></div>
+      <div class="chart" id="chDisb"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <div class="panel-h"><h2>Collection by due date</h2><span class="muted">loan amount received ÷ due</span></div>
+      <div class="chart" id="chColl"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Month-end projection</h2><span class="muted">current month, all selected brands</span></div>
+      <div id="proj"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h">
+      <h2>By brand</h2>
+      <div class="panel-actions">
+        <input id="search" type="search" placeholder="Filter brands">
+        <button id="csvBrands">Download CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="tblBrands"></table></div>
+    <p class="muted small">Click a brand for its daily detail, AUM buckets, monthly trend and lead sources. Click a column to sort.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-h">
+      <h2>Day by day</h2>
+      <div class="panel-actions"><button id="csvDaily">Download CSV</button></div>
+    </div>
+    <div class="table-wrap"><table id="tblDaily"></table></div>
+  </section>
+
+  <footer class="muted small">
+    <p>Source: Metabase brand dashboards and the marketing dashboard, read by a scheduled GitHub Action. Leads are fresh (non-reloan) leads by created date; loans from leads are counted against the day the lead was created. Disbursal is by disbursal date. Collection is by due date, so recent dates rise as payments come in.</p>
+  </footer>
+</div>
+
+<dialog id="drill">
+  <div class="drill-h"><h2 id="drillTitle"></h2><button id="drillClose" class="icon" aria-label="Close">✕</button></div>
+  <div id="drillBody"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
