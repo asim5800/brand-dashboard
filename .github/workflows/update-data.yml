@@ -1,0 +1,48 @@
+name: Update dashboard data
+
+on:
+  schedule:
+    - cron: "30 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Re-read leads for every day of the current month"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch from Metabase
+        env:
+          ALLOW_UNENCRYPTED: "true"
+        run: |
+          if [ "${{ github.event.inputs.backfill }}" = "true" ] || [ ! -f docs/data/dashboard.json ]; then
+            node scripts/fetch_data.mjs --backfill
+          else
+            node scripts/fetch_data.mjs
+          fi
+
+      - name: Commit data
+        run: |
+          git config user.name "dashboard-bot"
+          git config user.email "dashboard-bot@users.noreply.github.com"
+          git add -A docs/data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data update $(TZ=Asia/Kolkata date '+%d %b %Y %H:%M') IST"
+          git push
