@@ -9,16 +9,12 @@
   },
   "brands": [
     { "id": "salary_adda",     "name": "Salary Adda",     "dashboard": "e05e297c-ea90-453d-bfd7-e5b5b5d68c32", "marketing_card": "Salary Adda Marketing",       "target_cr": 45 },
-    { "id": "shubhlakshmi",    "name": "ShubhLakshmi",    "dashboard": "f0f11d1f-7929-4849-9b56-cbfc6a6b9d94", "marketing_card": "Shubhlakshmi Marketing",      "target_cr": 22 },
     { "id": "loan_in_seconds", "name": "Loan In Seconds", "dashboard": "e11c31cb-9641-4dbf-83f2-e75e38516dea", "marketing_card": "Loan In Seconds Marketing",   "target_cr": 20 },
     { "id": "ayushmaan",       "name": "Ayushmaan",       "dashboard": "01b8b1d2-e7be-4d23-ba25-5e6720692cf2", "marketing_card": "Ayushmaan Marketing",         "target_cr": 17 },
-    { "id": "swift_paisa",     "name": "Swift Paisa",     "dashboard": "188daf5d-734e-4c1f-b541-6adffeb06599", "marketing_card": "Swift Paisa Marketing",       "target_cr": 15 },
     { "id": "dhan_pocket",     "name": "Dhan Pocket",     "dashboard": "ce932da2-41b2-4707-8c08-f5813613a9e7", "marketing_card": "Dhan Pocket Marketing",       "target_cr": 15 },
     { "id": "jhatpat",         "name": "Jhatpat",         "dashboard": "4ed4c1fe-fcdb-4e46-97ba-e30d7707f088", "marketing_card": "JhatPat Marketing",           "target_cr": 14 },
     { "id": "fund_salary",     "name": "Fund Salary",     "dashboard": "a72a8750-94f0-404d-9b26-b8fac475ca0a", "marketing_card": "Fund Salary Marketing",       "target_cr": 10 },
-    { "id": "rupiya_now",      "name": "Rupiya Now",      "dashboard": "b462f399-90d6-44b4-8859-2f9631820b01", "marketing_card": "Rupiya Now",                  "target_cr": 10 },
     { "id": "dhanrishi",       "name": "Dhanrishi",       "dashboard": "01b44749-4887-475b-a8c2-eda338269d0e", "marketing_card": "Dhanrishi Marketing",         "target_cr": 9 },
-    { "id": "zaroorat",        "name": "Zaroorat Loan",   "dashboard": "d91090a6-d0de-4b1c-9634-76d08d0a2399", "marketing_card": "Zaroorat Loans Marketing",    "target_cr": 5 },
     { "id": "grocery_loan",    "name": "Grocery Loan",    "dashboard": "2b46aa68-222d-445f-841d-24a4b01ad95f", "marketing_card": "Grocery Loan Marketing",      "target_cr": 5 },
     { "id": "flash_salary",    "name": "Flash Salary",    "dashboard": "5b60d3a2-afd4-48db-95d8-de167d7a8ca0", "marketing_card": "Flash Salary Marketing",      "target_cr": 5 }
   ]
