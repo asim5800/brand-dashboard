@@ -8,14 +8,19 @@
     "fresh_leads_only": true
   },
   "brands": [
-    { "id": "salary_adda",     "name": "Salary Adda",     "dashboard": "e05e297c-ea90-453d-bfd7-e5b5b5d68c32", "marketing_card": "Salary Adda Marketing",       "target_cr": 45 },
-    { "id": "loan_in_seconds", "name": "Loan In Seconds", "dashboard": "e11c31cb-9641-4dbf-83f2-e75e38516dea", "marketing_card": "Loan In Seconds Marketing",   "target_cr": 20 },
-    { "id": "ayushmaan",       "name": "Ayushmaan",       "dashboard": "01b8b1d2-e7be-4d23-ba25-5e6720692cf2", "marketing_card": "Ayushmaan Marketing",         "target_cr": 17 },
-    { "id": "dhan_pocket",     "name": "Dhan Pocket",     "dashboard": "ce932da2-41b2-4707-8c08-f5813613a9e7", "marketing_card": "Dhan Pocket Marketing",       "target_cr": 15 },
-    { "id": "jhatpat",         "name": "Jhatpat",         "dashboard": "4ed4c1fe-fcdb-4e46-97ba-e30d7707f088", "marketing_card": "JhatPat Marketing",           "target_cr": 14 },
-    { "id": "fund_salary",     "name": "Fund Salary",     "dashboard": "a72a8750-94f0-404d-9b26-b8fac475ca0a", "marketing_card": "Fund Salary Marketing",       "target_cr": 10 },
-    { "id": "dhanrishi",       "name": "Dhanrishi",       "dashboard": "01b44749-4887-475b-a8c2-eda338269d0e", "marketing_card": "Dhanrishi Marketing",         "target_cr": 9 },
-    { "id": "grocery_loan",    "name": "Grocery Loan",    "dashboard": "2b46aa68-222d-445f-841d-24a4b01ad95f", "marketing_card": "Grocery Loan Marketing",      "target_cr": 5 },
-    { "id": "flash_salary",    "name": "Flash Salary",    "dashboard": "5b60d3a2-afd4-48db-95d8-de167d7a8ca0", "marketing_card": "Flash Salary Marketing",      "target_cr": 5 }
+    { "id": "salary_adda",     "name": "Salary Adda",     "dashboard": "e05e297c-ea90-453d-bfd7-e5b5b5d68c32", "marketing_card": "Salary Adda Marketing",       "target_cr": 50 },
+    { "id": "loan_in_seconds", "name": "Loan In Seconds", "dashboard": "e11c31cb-9641-4dbf-83f2-e75e38516dea", "marketing_card": "Loan In Seconds Marketing",   "target_cr": 10 },
+    { "id": "ayushmaan",       "name": "Ayushmaan",       "dashboard": "01b8b1d2-e7be-4d23-ba25-5e6720692cf2", "marketing_card": "Ayushmaan Marketing",         "target_cr": 20 },
+    { "id": "dhan_pocket",     "name": "Dhan Pocket",     "dashboard": "ce932da2-41b2-4707-8c08-f5813613a9e7", "marketing_card": "Dhan Pocket Marketing",      "target_cr": 10 },
+    { "id": "jhatpat",         "name": "Jhatpat",         "dashboard": "4ed4c1fe-fcdb-4e46-97ba-e30d7707f088", "marketing_card": "JhatPat Marketing",           "target_cr": 6 },
+    { "id": "fund_salary",     "name": "Fund Salary",     "dashboard": "a72a8750-94f0-404d-9b26-b8fac475ca0a", "marketing_card": "Fund Salary Marketing",      "target_cr": 20 },
+    { "id": "dhanrishi",       "name": "Dhanrishi",       "dashboard": "01b44749-4887-475b-a8c2-eda338269d0e", "marketing_card": "Dhanrishi Marketing",        "target_cr": 9 },
+    { "id": "grocery_loan",    "name": "Grocery Loan",    "dashboard": "2b46aa68-222d-445f-841d-24a4b01ad95f", "marketing_card": "Grocery Loan Marketing",    "target_cr": 7 },
+    { "id": "flash_salary",    "name": "Flash Salary",    "dashboard": "5b60d3a2-afd4-48db-95d8-de167d7a8ca0", "marketing_card": "Flash Salary Marketing",     "target_cr": 20 },
+    { "id": "cash_tool",       "name": "Cash Tool",       "target_cr": 14, "target_only": true },
+    { "id": "salary_setu_2",   "name": "Salary Setu 2",   "target_cr": 30, "target_only": true },
+    { "id": "small_loan_3",    "name": "Small Loan 3",    "target_cr": 5,  "target_only": true },
+    { "id": "small_loan_2",    "name": "Small Loan 2",    "target_cr": 5,  "target_only": true },
+    { "id": "small_loan_5",    "name": "Small Loan 5",    "target_cr": 5,  "target_only": true }
   ]
 }

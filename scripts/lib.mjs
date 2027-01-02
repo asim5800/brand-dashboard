@@ -239,6 +239,7 @@ export async function readLeads(base, cfg, brands, days, log = () => {}) {
   for (const dc of dash.dashcards || []) if (dc.card && dc.card.name) byName[dc.card.name.trim().toLowerCase()] = dc;
   const jobs = [];
   for (const b of brands) {
+    if (b.target_only) continue;
     const dc = byName[String(b.marketing_card || '').trim().toLowerCase()];
     if (!dc) { log(`${b.name}: no lead card named "${b.marketing_card}"`); continue; }
     for (const d of days) jobs.push({ b, dc, d });
@@ -267,7 +268,9 @@ export async function collect(cfg, { base, prev = null, leadDays, sourceDays = 1
   data.floor_pct = cfg.collection_floor_pct ?? 85;
   const brands = cfg.brands;
 
-  const raw = await pool(brands, 3, (b) => readBrand(base, b, log).catch((e) => ({ errors: [e.message] })));
+  const raw = await pool(brands, 3, (b) => b.target_only
+    ? Promise.resolve({ errors: [] })
+    : readBrand(base, b, log).catch((e) => ({ errors: [e.message] })));
   data.brands_read = raw.filter((r) => r && (r.mtd !== undefined || r.daily_disb_a || r.daily_disb_b)).length;
   brands.forEach((b, i) => {
     const r = raw[i];
@@ -275,6 +278,7 @@ export async function collect(cfg, { base, prev = null, leadDays, sourceDays = 1
     data.brands[b.id] = {
       name: b.name,
       target_cr: b.target_cr ?? null,
+      target_only: Boolean(b.target_only),
       mtd_disb: r.mtd ?? prevB.mtd_disb ?? null,
       aum_excl90: r.aum_card ?? prevB.aum_excl90 ?? null,
       aum: r.aum_table || prevB.aum || [],

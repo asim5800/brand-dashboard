@@ -86,17 +86,19 @@ function series(brands, from, to) {
 }
 function projection(b) {
   const today = DATA.today, ms = monthStart(today), me = monthEnd(today);
+  const brand = DATA.brands[b];
   const day = DATA.daily[b] || {};
+  const target = (brand.target_cr || 0) * 1e7;
+  const restDays = dayList(addDays(today, 1), me).length;
+  if (brand.target_only) return { mtd: NaN, pace: NaN, proj: NaN, target, need: NaN, restDays };
   const disb = (d) => { const v = day[d]; return v ? (v.fa || 0) + (v.ra || 0) : 0; };
   let done = 0; for (const d of dayList(ms, addDays(today, -1))) done += disb(d);
   const todayAmt = disb(today);
   let last7 = 0; for (const d of dayList(addDays(today, -7), addDays(today, -1))) last7 += d >= ms ? disb(d) : 0;
   const nDays7 = Math.min(7, dayList(ms, addDays(today, -1)).length) || 1;
   const pace = last7 / nDays7;
-  const restDays = dayList(addDays(today, 1), me).length;
   const proj = done + Math.max(todayAmt, pace) + restDays * pace;
   const mtd = done + todayAmt;
-  const target = (DATA.brands[b].target_cr || 0) * 1e7;
   const left = restDays + 0.5;
   return { mtd, pace, proj, target, need: target ? Math.max(0, (target - mtd) / left) : NaN, restDays };
 }
@@ -177,7 +179,12 @@ function renderKPIs(b) {
   const len = dayList(S.from, S.to).length;
   const p = totals(b, addDays(S.from, -len), addDays(S.from, -1));
   const disb = t.fa + t.ra, pdisb = p.fa + p.ra;
-  const pr = b.map(projection).reduce((a, x) => ({ mtd: a.mtd + x.mtd, proj: a.proj + x.proj, target: a.target + x.target }), { mtd: 0, proj: 0, target: 0 });
+  const pr = b.map(projection).reduce((a, x) => ({
+    mtd: a.mtd + (Number.isFinite(x.mtd) ? x.mtd : 0),
+    proj: a.proj + (Number.isFinite(x.proj) ? x.proj : 0),
+    target: a.target + x.target,
+  }), { mtd: 0, proj: 0, target: 0 });
+  const liveBrands = b.filter((id) => !DATA.brands[id].target_only).length;
   const collPct = pct(t.rec, t.due);
   const floor = DATA.floor_pct || 85;
   const cards = [
@@ -188,7 +195,7 @@ function renderKPIs(b) {
     ['Repeat', inr(t.ra), `${nIN(t.rc)} loans · ${fp(pct(t.ra, disb), 0)} of amount`],
     ['Collection', `<span class="${collPct >= floor ? 'up' : 'down'}">${fp(collPct)}</span>`, `${inr(t.rec)} of ${inr(t.due)} due · floor ${floor}%`],
     ['Unpaid from these dues', inr(Math.max(0, t.due - t.rec)), `${nIN(t.dcnt)} loans fell due in this range`],
-    ['Month vs target', fp(pct(pr.mtd, pr.target), 1), `${inr(pr.mtd)} of ${inr(pr.target)} · projected ${inr(pr.proj)}`],
+    ['Month vs target', fp(pct(pr.mtd, pr.target), 1), `${inr(pr.mtd)} of ${inr(pr.target)} · ${liveBrands}/${b.length} brands have live data · projected ${inr(pr.proj)}`],
   ];
   $('#kpis').innerHTML = cards.map(([k, v, s]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 }
@@ -200,6 +207,7 @@ function renderAlerts(b) {
   if (ageH > 6) out.push(['bad', `Data is ${ageH.toFixed(0)} hours old. Check the “Update dashboard data” workflow in GitHub Actions.`]);
   for (const id of b) {
     const B = DATA.brands[id];
+    if (B.target_only) continue;
     if (B.errors && B.errors.length) out.push(['', `${esc(B.name)}: ${B.errors.length} card(s) could not be read in the last update.`]);
     const t = totals([id], S.from, S.to);
     const c = pct(t.rec, t.due);
@@ -232,15 +240,26 @@ function renderCharts(b) {
 
 function renderProjection(b) {
   const rows = b.map((id) => ({ id, ...projection(id) })).filter((r) => r.target || r.mtd).sort((a, c) => c.target - a.target);
-  const T = rows.reduce((a, r) => ({ mtd: a.mtd + r.mtd, proj: a.proj + r.proj, target: a.target + r.target, pace: a.pace + r.pace }), { mtd: 0, proj: 0, target: 0, pace: 0 });
+  const liveRows = rows.filter((r) => !DATA.brands[r.id].target_only);
+  const T = rows.reduce((a, r) => ({
+    mtd: a.mtd + (Number.isFinite(r.mtd) ? r.mtd : 0),
+    proj: a.proj + (Number.isFinite(r.proj) ? r.proj : 0),
+    target: a.target + r.target,
+    pace: a.pace + (Number.isFinite(r.pace) ? r.pace : 0),
+  }), { mtd: 0, proj: 0, target: 0, pace: 0 });
   const rest = rows[0] ? rows[0].restDays : 0;
-  const need = T.target ? Math.max(0, (T.target - T.mtd) / (rest + 0.5)) : NaN;
+  const liveTarget = liveRows.reduce((sum, r) => sum + r.target, 0);
+  const need = liveTarget ? Math.max(0, (liveTarget - T.mtd) / (rest + 0.5)) : NaN;
   let h = `<div class="proj-sum">
-    <div><span class="muted small">Disbursed this month</span><b>${inr(T.mtd)}</b></div>
-    <div><span class="muted small">Projected 31st</span><b>${inr(T.proj)}</b></div>
-    <div><span class="muted small">Target</span><b>${inr(T.target)}</b></div>
-    <div><span class="muted small">Pace now / needed</span><b>${inr(T.pace)} / ${inr(need)} a day</b></div></div>`;
+    <div><span class="muted small">Disbursed (${liveRows.length} live brands)</span><b>${inr(T.mtd)}</b></div>
+    <div><span class="muted small">Projected (${liveRows.length} live brands)</span><b>${inr(T.proj)}</b></div>
+    <div><span class="muted small">Target (all selected)</span><b>${inr(T.target)}</b></div>
+    <div><span class="muted small">Pace / needed (live brands)</span><b>${inr(T.pace)} / ${inr(need)} a day</b></div></div>`;
   for (const r of rows) {
+    if (DATA.brands[r.id].target_only) {
+      h += `<div class="proj-row"><span>${esc(DATA.brands[r.id].name)}</span><div></div><span class="small">${inr(r.target)} target · no live data</span></div>`;
+      continue;
+    }
     const max = Math.max(r.target, r.proj, 1);
     h += `<div class="proj-row"><span>${esc(DATA.brands[r.id].name)}</span>
       <div class="proj-track" title="Done ${inr(r.mtd)}, projected ${inr(r.proj)}, target ${inr(r.target)}">
@@ -254,7 +273,7 @@ function renderProjection(b) {
 }
 
 const COLS = [
-  ['name', 'Brand', (r) => esc(r.name)],
+  ['name', 'Brand', (r) => `${esc(r.name)}${r.target_only ? ' <span class="muted small">target only · no live data</span>' : ''}`],
   ['lead', 'Leads', (r) => nIN(r.lead)],
   ['conv', 'Loans from leads', (r) => nIN(r.conv)],
   ['cr', 'Lead → loan', (r) => fp(r.cr, 2)],
@@ -278,8 +297,9 @@ const COLS = [
 function brandRows(list) {
   return list.map((id) => {
     const t = totals([id], S.from, S.to), p = projection(id), B = DATA.brands[id];
-    const total = t.fa + t.ra;
-    return { id, name: B.name, ...t, cr: pct(t.conv, t.lead), total, fs: pct(t.fa, total), tkt: (t.fc + t.rc) ? total / (t.fc + t.rc) : NaN, cp: pct(t.rec, t.due), mtd: p.mtd, target: p.target, tp: pct(p.mtd, p.target), proj: p.proj, need: p.need, aum: B.aum_excl90 ?? NaN };
+    const metrics = B.target_only ? Object.fromEntries(Object.keys(t).map((key) => [key, NaN])) : t;
+    const total = B.target_only ? NaN : t.fa + t.ra;
+    return { id, name: B.name, target_only: B.target_only, ...metrics, cr: pct(metrics.conv, metrics.lead), total, fs: pct(metrics.fa, total), tkt: (metrics.fc + metrics.rc) ? total / (metrics.fc + metrics.rc) : NaN, cp: pct(metrics.rec, metrics.due), mtd: p.mtd, target: p.target, tp: pct(p.mtd, p.target), proj: p.proj, need: p.need, aum: B.aum_excl90 ?? NaN };
   });
 }
 function renderBrandTable() {
@@ -288,14 +308,15 @@ function renderBrandTable() {
   const { key, dir } = S.sort;
   const val = (r) => (Number.isFinite(r[key]) ? r[key] : -1e18);
   rows.sort((a, b) => (key === 'name' ? a.name.localeCompare(b.name) * -dir : (val(b) - val(a)) * -dir));
-  const sum = rows.reduce((a, r) => { for (const k of ['lead', 'conv', 'fa', 'fc', 'ra', 'rc', 'total', 'due', 'rec', 'mtd', 'target', 'proj', 'need', 'aum']) a[k] = (a[k] || 0) + (Number.isFinite(r[k]) ? r[k] : 0); return a; }, { name: `Total (${rows.length})` });
+  const liveCount = rows.filter((r) => !r.target_only).length;
+  const sum = rows.reduce((a, r) => { for (const k of ['lead', 'conv', 'fa', 'fc', 'ra', 'rc', 'total', 'due', 'rec', 'mtd', 'target', 'proj', 'need', 'aum']) a[k] = (a[k] || 0) + (Number.isFinite(r[k]) ? r[k] : 0); return a; }, { name: `Total (${rows.length}; ${liveCount} live)` });
   sum.cr = pct(sum.conv, sum.lead); sum.fs = pct(sum.fa, sum.total); sum.tkt = (sum.fc + sum.rc) ? sum.total / (sum.fc + sum.rc) : NaN; sum.cp = pct(sum.rec, sum.due); sum.tp = pct(sum.mtd, sum.target);
   const t = $('#tblBrands');
   t.innerHTML = `<thead><tr>${COLS.map(([k, h]) => `<th data-k="${k}">${h}${k === key ? (dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((r) => `<tr class="clickable" data-id="${r.id}">${COLS.map(([, , f]) => `<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${rows.map((r) => `<tr class="${r.target_only ? '' : 'clickable'}" data-id="${r.id}">${COLS.map(([, , f]) => `<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr>${COLS.map(([, , f]) => `<td>${f(sum)}</td>`).join('')}</tr></tfoot>`;
   t.querySelectorAll('th').forEach((th) => th.onclick = () => { const k = th.dataset.k; S.sort = { key: k, dir: S.sort.key === k ? -S.sort.dir : -1 }; renderBrandTable(); });
-  t.querySelectorAll('tbody tr').forEach((tr) => tr.onclick = () => openDrill(tr.dataset.id));
+  t.querySelectorAll('tbody tr.clickable').forEach((tr) => tr.onclick = () => openDrill(tr.dataset.id));
   t._rows = rows; t._sum = sum;
 }
 function renderDaily(b) {
@@ -368,7 +389,7 @@ function readHash() {
 function renderChips() {
   const host = $('#brandChips');
   const all = ids();
-  host.innerHTML = `<button data-b="__all" class="${S.brands.size === all.length ? 'on' : ''}">All brands</button>` + all.map((b) => `<button data-b="${b}" class="${S.brands.has(b) ? 'on' : ''}">${esc(DATA.brands[b].name)}</button>`).join('');
+  host.innerHTML = `<button data-b="__all" class="${S.brands.size === all.length ? 'on' : ''}">All brands</button>` + all.map((b) => `<button data-b="${b}" class="${S.brands.has(b) ? 'on' : ''}">${esc(DATA.brands[b].name)}${DATA.brands[b].target_only ? ' <span class="muted small">target only</span>' : ''}</button>`).join('');
   host.querySelectorAll('button').forEach((btn) => btn.onclick = (e) => {
     const b = btn.dataset.b;
     if (b === '__all') S.brands = new Set(S.brands.size === all.length ? [] : all);
@@ -384,7 +405,12 @@ function start(data) {
   DATA = data;
   applyTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   const saved = store.get('brands', null);
-  S.brands = new Set((saved && saved.length ? saved : ids()).filter((b) => DATA.brands[b]));
+  const liveIds = ids().filter((id) => !DATA.brands[id].target_only);
+  const initialBrands = saved && saved.length ? [...saved] : ids();
+  if (saved && liveIds.length && liveIds.every((id) => saved.includes(id))) {
+    initialBrands.push(...ids().filter((id) => DATA.brands[id].target_only));
+  }
+  S.brands = new Set(initialBrands.filter((b) => DATA.brands[b]));
   S.from = monthStart(DATA.today); S.to = DATA.today;
   readHash();
   $('#app').hidden = false;

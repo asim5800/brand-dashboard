@@ -67,6 +67,7 @@ Edit `config/brands.json`:
 - `target_cr`: the month's disbursal target in ₹ crore
 - `dashboard`: the brand's Metabase public dashboard id (the part after `/public/dashboard/`)
 - `marketing_card`: the card name for that brand on the marketing dashboard (Jhatpat uses "JhatPat Marketing", the card that reports loans)
+- `target_only: true`: include a target without a Metabase mapping; live metrics remain blank until dashboard details are added
 
 Commit the change; the next run picks it up.
 
